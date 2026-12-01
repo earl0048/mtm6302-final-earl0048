@@ -141,8 +141,8 @@ The following interface tests will be completed before the Milestone 3 submissio
 - 13 [ DONE ] Preview the confirmation dialog.
 - 14 [ DONE ] Check the browser console for errors.
 - 15 [ DONE ] Verify all SVG assets load correctly.
-- 16 [ ] Publish the prototype using GitHub Pages.
-- 17 [ ] Verify the published interface and asset paths.
+- 16 [ DONE ] Publish the prototype using GitHub Pages.
+- 17 [ DONE ] Verify the published interface and asset paths.
 
 Full functional testing will be completed during the final milestone after JavaScript has been implemented.
 
