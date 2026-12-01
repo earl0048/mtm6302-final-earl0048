@@ -3,7 +3,6 @@
    Milestone 3 - JavaScript Implementation Plan
    ================================================== */
 
-
 /* ==================================================
    WHAT WORKS SO FAR - MILESTONE 3
    ================================================== */
@@ -13,14 +12,12 @@
 // The timer and Local Storage will be added in the final milestone.
 
 document
-    .querySelector("#session-form")
-    .addEventListener("submit", (event) => event.preventDefault());
-
+  .querySelector("#session-form")
+  .addEventListener("submit", (event) => event.preventDefault());
 
 /* ==================================================
    PLAN FOR THE FINAL MILESTONE
    ================================================== */
-
 
 /* --------------------------------------------------
    1. VARIABLES AND DATA
@@ -38,7 +35,6 @@ document
 // history = [];
 // selectedHistoryIds = [];
 
-
 // What a completed session will look like:
 //
 // {
@@ -48,12 +44,10 @@ document
 //   completedAt: "ISO date string"
 // }
 
-
 // Local Storage keys:
 //
 // History: mtm6302-studytime-history
 // Duration: mtm6302-studytime-duration
-
 
 /* --------------------------------------------------
    2. GET THE HTML ELEMENTS
@@ -61,14 +55,12 @@ document
 
 // Grab the HTML elements we will need later.
 
-
 // Session setup:
 // - session-form
 // - subject
 // - subject-error
 // - duration radio buttons
 // - start-stop
-
 
 // Timer and controls:
 // - countdown
@@ -80,7 +72,6 @@ document
 // - timer-message
 // - stopwatch (.watch)
 
-
 // Study history:
 // - history-list
 // - empty-history
@@ -91,17 +82,14 @@ document
 // - history-message
 // - storage-error
 
-
 // Confirmation dialog:
 // - confirmation
 // - confirm-title
 // - confirm-message
 // - confirm-action
 
-
 // Prototype content:
 // - demo-note
-
 
 /* --------------------------------------------------
    3. PAGE SETUP
@@ -122,7 +110,6 @@ document
 //
 // Only completed sessions and the duration preference survive a refresh or closing the page.
 
-
 // Function: loadSavedData()
 //
 // 1. Read both Local Storage keys independently using
@@ -141,7 +128,6 @@ document
 // 8. Show a warning if loading saved data fails.
 // 9. Sort completed sessions from newest to oldest.
 
-
 /* --------------------------------------------------
    4. EVENT LISTENERS
    -------------------------------------------------- */
@@ -154,54 +140,42 @@ document
 //
 // Ignore extra form submissions while the confirmation dialog is open.
 
-
 // Duration radio buttons - change event:
 // Call updatePreferredDuration(duration).
-
 
 // Subject field - input event:
 // Clear the old subject error as the user types.
 
-
 // Pause button - click event:
 // Call pauseSession().
-
 
 // Resume button - click event:
 // Call resumeSession().
 
-
 // Reset button - click event:
 // Call resetSession().
-
 
 // History checkboxes - delegated change event:
 // Call updateHistorySelection(id, checked).
 
-
 // Clear Selection button - click event:
 // Call clearSelection().
 
-
 // Clear Study History button - click event:
 // Call clearHistory().
-
 
 // Confirmation dialog - close event:
 // Only go ahead with the action if the user confirms.
 // Cancel or Escape should leave everything as it was.
 // Move keyboard focus back to the original control.
 
-
 // Document - visibilitychange event:
 // Call updateTimer() if the timer is currently running.
 // This keeps the timer accurate when the user comes back from another tab.
 
-
 /* --------------------------------------------------
    5. F1 - SET UP A STUDY SESSION
    -------------------------------------------------- */
-
 
 // Function: updatePreferredDuration(duration)
 //
@@ -213,14 +187,12 @@ document
 // 6. Call renderTimer() to display the new duration.
 // 7. Call savePreferences() to save the preference.
 
-
 // Function: savePreferences()
 //
 // 1. Save selectedDuration using the duration Local Storage key.
 // 2. Wrap this in try/catch in case storage fails.
 // 3. Show a warning if the preference cannot be saved.
 // 4. Keep using the current duration even if saving fails.
-
 
 // Function: startSession(event)
 //
@@ -248,7 +220,6 @@ document
 // 13. Start one countdown interval, updating every 250ms.
 // 14. Call renderTimer() so the changes show up right away.
 
-
 // Function: renderTimer()
 //
 // 1. Update the stopwatch's data-state attribute:
@@ -274,11 +245,9 @@ document
 //    - Reset is enabled while running or paused.
 // 10. Unlock the setup fields when the timer returns to the ready state.
 
-
 /* --------------------------------------------------
    6. F2 - CONTROL THE TIMER
    -------------------------------------------------- */
-
 
 // Function: updateTimer()
 //
@@ -293,7 +262,6 @@ document
 // Use Date.now() instead of subtracting time on each tick.
 // That way the timer stays accurate even when switching tabs.
 
-
 // Function: pauseSession()
 //
 // 1. Call updateTimer() to calculate the current remaining time.
@@ -307,7 +275,6 @@ document
 //
 // Keep the time frozen until the user resumes.
 
-
 // Function: resumeSession()
 //
 // 1. Make sure the timer status is "paused".
@@ -319,7 +286,6 @@ document
 // 4. Set the timer status to "running".
 // 5. Start one countdown interval.
 // 6. Call renderTimer() to refresh the timer display.
-
 
 // Function: resetSession()
 //
@@ -342,7 +308,6 @@ document
 //
 // Only finished sessions belong in the history.
 
-
 // Function: stopSession()
 //
 // 1. Make sure a session is running or paused.
@@ -364,11 +329,9 @@ document
 //
 // Only finished sessions belong in the history.
 
-
 /* --------------------------------------------------
    7. F3 - VIEW AND MANAGE STUDY HISTORY
    -------------------------------------------------- */
-
 
 // Function: completeSession()
 //
@@ -394,7 +357,6 @@ document
 //
 // The next session starts with the full selected duration again.
 
-
 // Function: saveHistory()
 //
 // 1. Turn the history array into JSON with JSON.stringify().
@@ -405,7 +367,6 @@ document
 //
 //    "Your session could not be saved.
 //    It may be lost after refreshing."
-
 
 // Function: renderHistory()
 //
@@ -430,13 +391,11 @@ document
 // 13. Disable Clear Study History when history is empty.
 // 14. Disable Clear Selection when no entries are selected.
 
-
 // Function: calculateSelectedTotal()
 //
 // 1. Filter the history array to include only sessions whose IDs appear in selectedHistoryIds.
 // 2. Add up their durationMinutes with reduce().
 // 3. Return the total time for the selected sessions.
-
 
 // Function: updateHistorySelection(id, checked)
 //
@@ -450,7 +409,6 @@ document
 //
 // Leave the overall total alone and keep selections out of Local Storage.
 
-
 // Function: clearSelection()
 //
 // 1. Empty the selectedHistoryIds array.
@@ -460,7 +418,6 @@ document
 // 5. Disable the Clear Selection button.
 //
 // Clearing the selection should not delete sessions or touch Local Storage.
-
 
 // Function: clearHistory()
 //
@@ -485,7 +442,6 @@ document
 // Keep the saved duration preference.
 // Leave any running or paused session alone.
 
-
 /* --------------------------------------------------
    8. API, OPTIONAL FEATURES AND TESTING
    -------------------------------------------------- */
@@ -497,11 +453,9 @@ document
 //
 // No loading state for external data is needed.
 
-
 // Optional completion sound:
 //
 // Add the optional completion sound later, once the main features are working and tested.
-
 
 // Final milestone testing:
 //
