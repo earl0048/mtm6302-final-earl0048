@@ -277,7 +277,7 @@ button:disabled {
     justify-content: center;
     text-align: center;
     isolation: isolate;
-    padding-top: 9.5%;
+    padding-top: 5%;
 }
 
 /* Stopped stopwatch illustration */

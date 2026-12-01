@@ -3,7 +3,7 @@
 Final Project – 26F_MTM6302_020 Web Development with JavaScript  
 Algonquin College  
 Developer: Ashlee Earle  
-Milestone 3: Interface Prototype and JavaScript Plan Due: December 1 at 8:00pm
+Milestone 3: Interface Prototype and JavaScript Plan Due: December 1 at 8:00pm  
 Final Project Due: December 15 at 8:00pm
 
 # StudyTime
@@ -36,7 +36,7 @@ The current prototype includes representative sample data and visual interface s
 
 The countdown timer, dynamic study history and Local Storage functionality are not yet implemented.
 
-## Application Features
+## Planned Application Features
 
 ### F1 – Set Up a Study Session
 
