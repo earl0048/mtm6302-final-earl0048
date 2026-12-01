@@ -1,4 +1,3 @@
-
 /* ==================================================
    STUDYTIME
    Milestone 3 - JavaScript Implementation Plan
@@ -6,14 +5,12 @@
 
 
 /* ==================================================
-   IMPLEMENTED CODE - MILESTONE 3
+   WHAT WORKS SO FAR - MILESTONE 3
    ================================================== */
 
-// Prevent the static form from submitting and reloading
-// the page during the interface prototype stage.
+// Stop the form from refreshing the page for now.
 //
-// The countdown timer and Local Storage functionality
-// will be implemented during the final milestone.
+// The timer and Local Storage will be added in the final milestone.
 
 document
     .querySelector("#session-form")
@@ -21,15 +18,15 @@ document
 
 
 /* ==================================================
-   PLANNED FUNCTIONALITY - FINAL MILESTONE
+   PLAN FOR THE FINAL MILESTONE
    ================================================== */
 
 
 /* --------------------------------------------------
-   1. VARIABLES, OBJECTS AND APPLICATION DATA
+   1. VARIABLES AND DATA
    -------------------------------------------------- */
 
-// Application state variables:
+// Variables to keep track of the app:
 //
 // subject = "";
 // selectedDuration = 30;
@@ -42,7 +39,7 @@ document
 // selectedHistoryIds = [];
 
 
-// Completed session object structure:
+// What a completed session will look like:
 //
 // {
 //   id: "unique-session-id",
@@ -59,11 +56,10 @@ document
 
 
 /* --------------------------------------------------
-   2. DOM ELEMENT SELECTION
+   2. GET THE HTML ELEMENTS
    -------------------------------------------------- */
 
-// Select and store references to the HTML elements
-// needed throughout the application.
+// Grab the HTML elements we will need later.
 
 
 // Session setup:
@@ -108,13 +104,13 @@ document
 
 
 /* --------------------------------------------------
-   3. APPLICATION STARTUP
+   3. PAGE SETUP
    -------------------------------------------------- */
 
-// When DOMContentLoaded occurs:
+// When the DOM is ready:
 //
-// 1. Select and store the required DOM elements.
-// 2. Initialize the default application variables.
+// 1. Grab the DOM elements we need.
+// 2. Set up the starting values.
 // 3. Call loadSavedData() to restore saved information.
 // 4. Remove the prototype history rows and demo note.
 // 5. Clear the subject field and selected history IDs.
@@ -124,41 +120,39 @@ document
 // 9. Call renderHistory() to display saved sessions.
 // 10. Attach the required event listeners.
 //
-// Unfinished sessions and history selections will not
-// be restored after refreshing or closing the page.
+// Only completed sessions and the duration preference survive a refresh or closing the page.
 
 
 // Function: loadSavedData()
 //
 // 1. Read both Local Storage keys independently using
 //    try/catch blocks.
-// 2. Validate the saved duration against the allowed
+// 2. Check the saved duration against the allowed
 //    values: 15, 30, 45 and 60 minutes.
 // 3. If the duration is missing or invalid, use 30 minutes.
 // 4. Parse the saved history using JSON.parse().
-// 5. Verify that the saved history is an array.
+// 5. Make sure the saved history is an array.
 // 6. Validate each session object:
 //    - Unique session ID.
-//    - Nonblank study subject.
+//    - A study subject that is not empty.
 //    - Valid session duration.
 //    - Valid ISO completion date.
-// 7. Fall back to safe defaults if saved data is invalid.
-// 8. Display a warning if loading saved data fails.
+// 7. Use the defaults if the saved data is invalid.
+// 8. Show a warning if loading saved data fails.
 // 9. Sort completed sessions from newest to oldest.
 
 
 /* --------------------------------------------------
-   4. DOM EVENT LISTENERS
+   4. EVENT LISTENERS
    -------------------------------------------------- */
 
 // Session form - submit event:
 //
-// Replace the prototype submit listener with:
+// Replace the temporary submit listener so it calls:
 // - startSession(event) when the timer is ready.
 // - stopSession() when the timer is running or paused.
 //
-// Prevent repeated submissions while a confirmation
-// dialog is open.
+// Ignore extra form submissions while the confirmation dialog is open.
 
 
 // Duration radio buttons - change event:
@@ -166,7 +160,7 @@ document
 
 
 // Subject field - input event:
-// Clear previous subject validation feedback.
+// Clear the old subject error as the user types.
 
 
 // Pause button - click event:
@@ -194,15 +188,14 @@ document
 
 
 // Confirmation dialog - close event:
-// Perform the requested action only when confirmed.
-// Cancel and Escape leave the application state unchanged.
-// Return keyboard focus to the original control.
+// Only go ahead with the action if the user confirms.
+// Cancel or Escape should leave everything as it was.
+// Move keyboard focus back to the original control.
 
 
 // Document - visibilitychange event:
 // Call updateTimer() if the timer is currently running.
-// This keeps the countdown accurate when the user
-// returns from another browser tab.
+// This keeps the timer accurate when the user comes back from another tab.
 
 
 /* --------------------------------------------------
@@ -212,9 +205,8 @@ document
 
 // Function: updatePreferredDuration(duration)
 //
-// 1. Check that the timer status is "ready".
-// 2. Validate the selected duration against the
-//    allowed values: 15, 30, 45 and 60.
+// 1. Make sure the timer status is "ready".
+// 2. Make sure the duration is one of these options: 15, 30, 45 and 60.
 // 3. Update selectedDuration.
 // 4. Convert the duration into milliseconds.
 // 5. Update remainingMs.
@@ -224,27 +216,24 @@ document
 
 // Function: savePreferences()
 //
-// 1. Save selectedDuration using the duration
-//    Local Storage key.
-// 2. Use try/catch to handle storage failures.
-// 3. Display a warning if the preference cannot be saved.
-// 4. Allow the application to continue using the
-//    current in-memory duration.
+// 1. Save selectedDuration using the duration Local Storage key.
+// 2. Wrap this in try/catch in case storage fails.
+// 3. Show a warning if the preference cannot be saved.
+// 4. Keep using the current duration even if saving fails.
 
 
 // Function: startSession(event)
 //
 // 1. Prevent the form from reloading the page.
-// 2. Check that the timer status is "ready" and
-//    no countdown interval is currently active.
+// 2. Make sure the timer status is "ready" and no countdown interval is currently active.
 // 3. Read the study subject and trim extra spaces.
 // 4. Validate the subject:
 //    - The subject cannot be blank.
 //    - The subject cannot exceed 60 characters.
 // 5. If the subject is invalid:
 //    - Set aria-invalid on the subject field.
-//    - Display the appropriate error message.
-//    - Return keyboard focus to the subject field.
+//    - Show the relevant error message.
+//    - Move keyboard focus back to the subject field.
 //    - Stop the function without starting the timer.
 // 6. Read and validate the selected duration.
 // 7. Clear previous validation errors.
@@ -255,9 +244,9 @@ document
 //
 //     endTime = Date.now() + remainingMs;
 //
-// 12. Change the timer status to "running".
+// 12. Set the timer status to "running".
 // 13. Start one countdown interval, updating every 250ms.
-// 14. Call renderTimer() to update the interface immediately.
+// 14. Call renderTimer() so the changes show up right away.
 
 
 // Function: renderTimer()
@@ -275,17 +264,15 @@ document
 // 4. Update the countdown display.
 // 5. Update the status text only when the status changes.
 // 6. Display the active study subject.
-// 7. Disable the subject and duration fields while
-//    a session is running or paused.
+// 7. Disable the subject and duration fields while a session is running or paused.
 // 8. Change the main button text:
 //    - Ready: "Start Study Session".
 //    - Running or paused: "Stop Timer".
-// 9. Update the timer control availability:
+// 9. Enable or disable the timer buttons:
 //    - Pause is enabled only while running.
 //    - Resume is enabled only while paused.
 //    - Reset is enabled while running or paused.
-// 10. Unlock the setup fields when the timer returns
-//     to the ready state.
+// 10. Unlock the setup fields when the timer returns to the ready state.
 
 
 /* --------------------------------------------------
@@ -295,94 +282,87 @@ document
 
 // Function: updateTimer()
 //
-// 1. Check that the timer status is "running".
-// 2. Calculate the remaining time using the current
-//    browser time and the stored end time:
+// 1. Make sure the timer status is "running".
+// 2. Calculate the remaining time using the current browser time and the stored end time:
 //
 //    remainingMs = Math.max(0, endTime - Date.now());
 //
 // 3. Update the countdown display.
 // 4. If remainingMs reaches zero, call completeSession().
 //
-// Calculate the remaining time using Date.now() rather
-// than subtracting a fixed amount on every interval.
-// This prevents timer inaccuracies when switching tabs.
+// Use Date.now() instead of subtracting time on each tick.
+// That way the timer stays accurate even when switching tabs.
 
 
 // Function: pauseSession()
 //
-// 1. Call updateTimer() to calculate the current
-//    remaining time.
+// 1. Call updateTimer() to calculate the current remaining time.
 // 2. Check that the timer is still running.
 // 3. Clear the active countdown interval.
 // 4. Set intervalId to null.
-// 5. Keep the current remainingMs value.
+// 5. Leave remainingMs as it is.
 // 6. Set endTime to null.
-// 7. Change the timer status to "paused".
-// 8. Call renderTimer() to update the interface.
+// 7. Set the timer status to "paused".
+// 8. Call renderTimer() to refresh the timer display.
 //
-// The remaining time stays frozen while paused.
+// Keep the time frozen until the user resumes.
 
 
 // Function: resumeSession()
 //
-// 1. Check that the timer status is "paused".
-// 2. Verify that no countdown interval is active.
+// 1. Make sure the timer status is "paused".
+// 2. Make sure there is no countdown interval running.
 // 3. Calculate a new end time:
 //
 //    endTime = Date.now() + remainingMs;
 //
-// 4. Change the timer status to "running".
+// 4. Set the timer status to "running".
 // 5. Start one countdown interval.
-// 6. Call renderTimer() to update the interface.
+// 6. Call renderTimer() to refresh the timer display.
 
 
 // Function: resetSession()
 //
-// 1. Check that a session is running or paused.
-// 2. Capture the current active session ID.
-// 3. Open a confirmation dialog displaying:
+// 1. Make sure a session is running or paused.
+// 2. Keep track of the current session ID.
+// 3. Ask the user to confirm:
 //
 //    "Reset this session?
 //    Your progress will not be saved."
 //
-// 4. If the user cancels, leave the session unchanged.
-// 5. If the user confirms, reconcile the elapsed time
-//    and verify that the same session is still active.
+// 4. If the user cancels, leave the session as it is.
+// 5. If confirmed, account for any time that has passed and make sure this is still the same session.
 // 6. Clear the countdown interval.
 // 7. Set intervalId, endTime and activeSessionId to null.
-// 8. Restore the full selected duration.
-// 9. Change the timer status to "ready".
+// 8. Put the timer back to the full selected duration.
+// 9. Set the timer status to "ready".
 // 10. Keep the existing study subject in the input field.
-// 11. Call renderTimer() to unlock the setup fields
-//     and update the timer controls.
-// 12. Display "Session reset."
+// 11. Call renderTimer() to unlock the setup fields and update the timer controls.
+// 12. Show "Session reset."
 //
-// Do not save the unfinished session to study history.
+// Only finished sessions belong in the history.
 
 
 // Function: stopSession()
 //
-// 1. Check that a session is running or paused.
-// 2. Capture the current active session ID.
-// 3. Open a confirmation dialog displaying:
+// 1. Make sure a session is running or paused.
+// 2. Keep track of the current session ID.
+// 3. Ask the user to confirm:
 //
 //    "Stop this session?
 //    Your progress will not be saved."
 //
-// 4. If the user cancels, leave the session unchanged.
-// 5. If the user confirms, reconcile the elapsed time
-//    and verify that the same session is still active.
+// 4. If the user cancels, leave the session as it is.
+// 5. If confirmed, account for any time that has passed and make sure this is still the same session.
 // 6. Clear the countdown interval.
 // 7. Set intervalId, endTime and activeSessionId to null.
-// 8. Restore the full selected duration.
+// 8. Put the timer back to the full selected duration.
 // 9. Clear the study subject and input field.
-// 10. Change the timer status to "ready".
-// 11. Call renderTimer() to unlock the setup fields
-//     and restore the Start Study Session button.
-// 12. Display "Session stopped."
+// 10. Set the timer status to "ready".
+// 11. Call renderTimer() to unlock the setup fields and restore the Start Study Session button.
+// 12. Show "Session stopped."
 //
-// Do not save the unfinished session to study history.
+// Only finished sessions belong in the history.
 
 
 /* --------------------------------------------------
@@ -392,9 +372,9 @@ document
 
 // Function: completeSession()
 //
-// 1. Check that the timer status is "running".
-// 2. Verify that remainingMs has reached zero.
-// 3. Verify that the active session ID is valid and
+// 1. Make sure the timer status is "running".
+// 2. Make sure remainingMs has reached zero.
+// 3. Make sure the active session ID is valid and
 //    has not already been saved.
 // 4. Create a completed session object containing:
 //    - Unique session ID.
@@ -402,31 +382,25 @@ document
 //    - Duration in minutes.
 //    - Completion date and time based on endTime.
 // 5. Clear the countdown interval.
-// 6. Set intervalId, endTime and activeSessionId to null
-//    before inserting the completed session.
+// 6. Set intervalId, endTime and activeSessionId to null before inserting the completed session.
 // 7. Add the completed session to the history array once.
-// 8. Change the timer status to "ready".
+// 8. Set the timer status to "ready".
 // 9. Display 00:00 on the countdown.
 // 10. Unlock the session setup fields.
 // 11. Restore the Start Study Session button.
-// 12. Display "Session completed!"
-// 13. Call renderHistory() to update the history list
-//     and study time totals.
+// 12. Show "Session completed!"
+// 13. Call renderHistory() to update the history list and study time totals.
 // 14. Call saveHistory() to save the completed session.
 //
-// Starting another session will restore the full
-// selected duration.
+// The next session starts with the full selected duration again.
 
 
 // Function: saveHistory()
 //
-// 1. Convert the history array into a JSON string
-//    using JSON.stringify().
-// 2. Save the JSON string using the history
-//    Local Storage key.
-// 3. Use try/catch to handle storage failures.
-// 4. If saving fails, keep the completed session
-//    visible in the current history.
+// 1. Turn the history array into JSON with JSON.stringify().
+// 2. Save the JSON string using the history Local Storage key.
+// 3. Wrap this in try/catch in case storage fails.
+// 4. If saving fails, keep the completed session visible in the current history.
 // 5. Display a storage warning:
 //
 //    "Your session could not be saved.
@@ -437,20 +411,18 @@ document
 //
 // 1. Sort the history array by completedAt,
 //    from newest to oldest.
-// 2. Clear the existing displayed history rows.
+// 2. Clear the old history rows.
 // 3. Loop through the history array.
-// 4. Create the required HTML elements for each session:
+// 4. Build the HTML for each session:
 //    - List item.
 //    - Checkbox and associated label.
 //    - Study subject.
 //    - Session duration.
 //    - Completion date and time.
-// 5. Use DOM creation methods and textContent rather
-//    than inserting user-provided HTML.
-// 6. Format the completion date and time using
-//    Intl.DateTimeFormat and the browser's local time.
+// 5. Build the elements with DOM methods and use textContent for user input instead of inserting HTML.
+// 6. Format the completion date and time using Intl.DateTimeFormat and the browser's local time.
 // 7. Restore checkbox states using selectedHistoryIds.
-// 8. Apply highlighting to selected history rows.
+// 8. Highlight the selected rows.
 // 9. Calculate the overall study time using reduce().
 // 10. Call calculateSelectedTotal().
 // 11. Update the overall and selected study time displays.
@@ -461,26 +433,22 @@ document
 
 // Function: calculateSelectedTotal()
 //
-// 1. Filter the history array to include only sessions
-//    whose IDs appear in selectedHistoryIds.
-// 2. Use reduce() to add their durationMinutes values.
-// 3. Return the combined selected study time.
+// 1. Filter the history array to include only sessions whose IDs appear in selectedHistoryIds.
+// 2. Add up their durationMinutes with reduce().
+// 3. Return the total time for the selected sessions.
 
 
 // Function: updateHistorySelection(id, checked)
 //
-// 1. Verify that the session ID exists in history.
-// 2. If the checkbox is checked, add its ID to
-//    selectedHistoryIds if it is not already included.
-// 3. If the checkbox is unchecked, remove its ID
-//    from selectedHistoryIds.
+// 1. Make sure the session ID exists in history.
+// 2. If the checkbox is checked, add its ID to selectedHistoryIds if it is not already included.
+// 3. If the checkbox is unchecked, remove its ID from selectedHistoryIds.
 // 4. Update the checkbox state and row highlighting.
 // 5. Call calculateSelectedTotal().
 // 6. Update the Selected Study Time display.
-// 7. Update the Clear Selection button availability.
+// 7. Enable or disable Clear Selection as needed.
 //
-// Do not change the overall study time or save
-// temporary selections to Local Storage.
+// Leave the overall total alone and keep selections out of Local Storage.
 
 
 // Function: clearSelection()
@@ -491,34 +459,31 @@ document
 // 4. Reset Selected Study Time to zero.
 // 5. Disable the Clear Selection button.
 //
-// Do not delete completed sessions or change
-// Local Storage.
+// Clearing the selection should not delete sessions or touch Local Storage.
 
 
 // Function: clearHistory()
 //
-// 1. Check that completed study sessions exist.
-// 2. Open a confirmation dialog displaying:
+// 1. Make sure there are completed sessions to delete.
+// 2. Ask the user to confirm:
 //
 //    "Delete all completed sessions?
 //    This cannot be undone."
 //
 // 3. Provide Delete All and Cancel buttons.
 // 4. If the user cancels, leave history unchanged.
-// 5. If the user confirms, remove only the history
-//    Local Storage key using try/catch.
-// 6. If removal fails, preserve the existing records
-//    and display a storage warning.
-// 7. If removal succeeds, empty the history array.
+// 5. If the user confirms, remove only the history Local Storage key using try/catch.
+// 6. If it fails, keep the existing records and show a storage warning.
+// 7. If it works, empty the history array.
 // 8. Empty the selectedHistoryIds array.
-// 9. Call renderHistory() to update the interface.
+// 9. Call renderHistory() to refresh the history list.
 // 10. Reset Total Study Time to zero.
 // 11. Reset Selected Study Time to zero.
 // 12. Display the empty-history message.
-// 13. Display "Study history cleared."
+// 13. Show "Study history cleared."
 //
-// Do not remove the preferred duration from Local Storage.
-// Do not interrupt a running or paused study session.
+// Keep the saved duration preference.
+// Leave any running or paused session alone.
 
 
 /* --------------------------------------------------
@@ -527,25 +492,19 @@ document
 
 // API and loading states:
 //
-// StudyTime does not require an external API.
-// All information comes from user input, application
-// state, the browser's Date object and Local Storage.
+// No external API is needed for StudyTime.
+// Everything comes from user input, app state, Date and Local Storage.
 //
-// No external loading state is required.
+// No loading state for external data is needed.
 
 
 // Optional completion sound:
 //
-// Defer the optional completion sound until all
-// required functionality has been implemented and tested.
+// Add the optional completion sound later, once the main features are working and tested.
 
 
 // Final milestone testing:
 //
-// Complete acceptance tests T1-T17 from the
-// Milestone 2 application plan.
+// Run through acceptance tests T1-T17 from the Milestone 2 plan.
 //
-// Test session validation, timer accuracy, pause,
-// resume, reset, stop, completion, history selection,
-// Local Storage, confirmation dialogs, keyboard
-// accessibility and responsive layouts.
+// Test session validation, timer accuracy, pause, resume, reset, stop, completion, history selection, Local Storage, confirmation dialogs, keyboard, accessibility and responsive layouts.
