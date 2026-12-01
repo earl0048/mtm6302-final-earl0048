@@ -48,8 +48,7 @@ header {
  * File: assets/book.svg
  * Source: Custom SVG generated with assistance from ChatGPT.
  *
- * Used alongside the StudyTime heading to reinforce
- * the application's study-focused visual identity.
+ * Used alongside the StudyTime heading to reinforce the application's study-focused visual identity.
  */
 
 .brand img {
@@ -168,13 +167,15 @@ fieldset {
     min-height: 44px;
     border: 1px solid #7890a6;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: 16px;
+    font-weight: 700;
     text-align: center;
 }
 
-.durations input:checked+span {
+.durations input:checked + span {
     background: var(--accent);
     color: var(--bg);
+    font-weight: 800;
 }
 
 
@@ -201,6 +202,13 @@ button {
     min-height: 44px;
     background: transparent;
     color: var(--accent);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Pressed button state */
+button:active:not(:disabled) {
+    font-weight: 800;
 }
 
 button:disabled {
@@ -216,7 +224,7 @@ button:disabled {
 }
 
 .secondary {
-    font-size: 14px;
+    font-size: 16px;
 }
 
 
@@ -248,15 +256,11 @@ button:disabled {
  * Modifications:
  * - Removed the original clock hands and tick marks.
  * - Created space for the digital countdown display.
- * - Modified the top button to represent pressed
- *   and unpressed states.
- * - Exported two separate SVG files to represent
- *   the running and stopped timer states.
+ * - Modified the top button to represent pressed and unpressed states.
+ * - Exported two separate SVG files to represent the running and stopped timer states.
  *
- * CSS masks are used to control the colour, size and
- * positioning of both illustrations.
- * Individual mask adjustments maintain consistent
- * alignment between the two timer states.
+ * CSS masks are used to control the colour, size and positioning of both illustrations.
+ * Individual mask adjustments maintain consistent alignment between the two timer states.
  */
 
 /* Stopwatch container */
@@ -329,12 +333,12 @@ button:disabled {
 
 .controls button {
     padding: 5px 9px;
-    font-size: 12px;
+    font-size: 15px;
 }
 
 .controls span {
     display: block;
-    font-size: 25px;
+    font-size: 28px;
     line-height: 1.2;
 }
 
@@ -412,17 +416,16 @@ input[type="checkbox"] {
  * Source: SVG Repo - Books Stack of Three
  * https://www.svgrepo.com/svg/94674/books-stack-of-three
  *
- * Used as a decorative illustration within the
- * study session history panel.
+ * Used as a decorative illustration within the study session history panel.
  *
- * The SVG format maintains image quality and
- * preserves proportions when resized.
+ * The SVG format maintains image quality and preserves proportions when resized.
  */
 
 .books {
     display: block;
     width: 150px;
     margin: 28px auto 0;
+    filter: brightness(0) saturate(100%) invert(85%) sepia(38%) saturate(656%) hue-rotate(111deg) brightness(96%) contrast(89%);
 }
 
 
