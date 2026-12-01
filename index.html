@@ -1,11 +1,158 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Study Time</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="assets/book.svg" alt="" /> Study Time</div>
+    </header>
+    <main>
+      <section class="intro">
+        <h1>Focus. Study. Succeed.</h1>
+        <p>Set a study session and track your progress</p>
+      </section>
+      <div class="layout">
+        <section class="panel" aria-labelledby="setup-title">
+          <h2 id="setup-title">Start a Study Session</h2>
+          <form id="session-form" novalidate>
+            <label for="subject">Study subject</label
+            ><input
+              id="subject"
+              name="subject"
+              placeholder="e.g. Math"
+              required
+              maxlength="60"
+              aria-describedby="subject-error"
+            />
+            <p id="subject-error" class="error" hidden role="alert">
+              Please enter a study subject.
+            </p>
+            <fieldset id="duration">
+              <legend>Duration</legend>
+              <div class="durations">
+                <label
+                  ><input type="radio" name="duration" value="15" /><span
+                    >15 mins</span
+                  ></label
+                ><label
+                  ><input
+                    type="radio"
+                    name="duration"
+                    value="30"
+                    checked
+                  /><span>30 mins</span></label
+                ><label
+                  ><input type="radio" name="duration" value="45" /><span
+                    >45 mins</span
+                  ></label
+                ><label
+                  ><input type="radio" name="duration" value="60" /><span
+                    >60 mins</span
+                  ></label
+                >
+              </div>
+            </fieldset>
+            <button id="start-stop" class="primary" type="submit">
+              Start Study Session
+            </button>
+          </form>
+          <div class="timer-area">
+            <div class="watch" data-state="ready">
+              <p id="active-subject" hidden></p>
+              <div id="countdown" role="timer" aria-live="off">30:00</div>
+              <p id="status" role="status">Ready to Study</p>
+            </div>
+            <div class="controls">
+              <button id="resume" disabled type="button">
+                <span aria-hidden="true">▷</span>Resume</button
+              ><button id="pause" disabled type="button">
+                <span aria-hidden="true">Ⅱ</span>Pause</button
+              ><button id="reset" disabled type="button">
+                <span aria-hidden="true">↻</span>Reset
+              </button>
+            </div>
+          </div>
+          <p id="timer-message" class="success" role="status" hidden>
+            Session completed!
+          </p>
+          <p class="note">
+            Refreshing or closing this page ends an unfinished session without
+            saving it.
+          </p>
+        </section>
+        <section class="panel history" aria-labelledby="history-title">
+          <h2 id="history-title">◷ Study History</h2>
+          <p class="note" id="demo-note">
+            Sample history for the interface prototype.
+          </p>
+          <button id="clear-selection" type="button" class="secondary">
+            Clear Selection
+          </button>
+          <ul id="history-list">
+            <li>
+              <label
+                ><input type="checkbox" data-id="english" /><span>English</span
+                ><span>45 mins</span
+                ><time datetime="2026-01-04T14:00:00"
+                  >Jan 04, 2:00 PM</time
+                ></label
+              >
+            </li>
+            <li>
+              <label
+                ><input type="checkbox" data-id="science" checked /><span
+                  >Science</span
+                ><span>30 mins</span
+                ><time datetime="2026-01-03T14:00:00"
+                  >Jan 03, 2:00 PM</time
+                ></label
+              >
+            </li>
+            <li>
+              <label
+                ><input type="checkbox" data-id="math" checked /><span
+                  >Math</span
+                ><span>15 mins</span
+                ><time datetime="2026-01-01T14:00:00"
+                  >Jan 01, 2:00 PM</time
+                ></label
+              >
+            </li>
+          </ul>
+          <p id="empty-history" hidden>
+            No completed sessions yet. Finish a session to see it here.
+          </p>
+          <div class="totals">
+            <div>Total Study Time:<strong id="total">90 mins</strong></div>
+            <div>
+              Selected Study Time:<strong id="selected-total">45 mins</strong>
+            </div>
+          </div>
+          <button id="clear-history" type="button" class="secondary">
+            Clear Study History
+          </button>
+          <p id="history-message" class="success" role="status" hidden>
+            Study history cleared.
+          </p>
+          <p id="storage-error" class="error" role="alert" hidden>
+            Your session could not be saved. It may be lost after refreshing.
+          </p>
+          <img class="books" src="assets/books-stack-of-three.svg" alt="" />
+        </section>
+      </div>
+    </main>
+    <dialog id="confirmation" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">Delete all completed sessions?</h2>
+      <p id="confirm-message">This cannot be undone.</p>
+      <form method="dialog">
+        <button value="cancel">Cancel</button
+        ><button id="confirm-action" value="confirm">Delete All</button>
+      </form>
+    </dialog>
+    <script src="script.js"></script>
+  </body>
 </html>
