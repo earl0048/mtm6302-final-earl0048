@@ -1,0 +1,377 @@
+* {
+    box-sizing: border-box
+}
+
+:root {
+    color-scheme: dark;
+    --bg: #10243b;
+    --panel: #172f49;
+    --accent: #5ee4d5;
+    --text: #f4f8fc;
+    --muted: #bfd0df
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, sans-serif
+}
+
+header {
+    background: #0b1c30;
+    border-bottom: 1px solid #39546c
+}
+
+.brand {
+    max-width: 1100px;
+    margin: auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 24px;
+    font-weight: 700
+}
+
+.brand img {
+    width: 36px
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 16px 32px
+}
+
+.intro {
+    text-align: center;
+    padding: 28px 0
+}
+
+.intro h1 {
+    font-size: clamp(25px, 4vw, 38px);
+    margin: 0
+}
+
+.intro p {
+    margin: 4px 0;
+    color: var(--muted)
+}
+
+.layout {
+    display: grid;
+    gap: 16px
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid #39546c;
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0
+}
+
+h2 {
+    font-size: 20px;
+    margin: 0 0 16px
+}
+
+label,
+legend {
+    font-weight: 600
+}
+
+input,
+button {
+    font: inherit
+}
+
+#subject {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #7890a6;
+    border-radius: 6px;
+    background: #10243b;
+    color: var(--text);
+    margin: 6px 0 16px
+}
+
+fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 16px;
+    min-width: 0
+}
+
+.durations {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px
+}
+
+.durations label {
+    position: relative;
+    cursor: pointer
+}
+
+.durations input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px
+}
+
+.durations span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid #7890a6;
+    border-radius: 6px;
+    font-size: 13px;
+    text-align: center
+}
+
+.durations input:checked+span {
+    background: var(--accent);
+    color: #10243b
+}
+
+.durations input:focus-visible+span,
+:focus-visible {
+    outline: 3px solid #ffd27a;
+    outline-offset: 3px
+}
+
+button {
+    cursor: pointer;
+    border: 1px solid var(--accent);
+    border-radius: 7px;
+    padding: 10px 14px;
+    min-height: 44px;
+    background: transparent;
+    color: var(--accent)
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed
+}
+
+.primary {
+    background: var(--accent);
+    color: #10243b;
+    font-weight: 700;
+    width: 100%
+}
+
+.timer-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 32px 0 12px
+}
+
+.watch {
+    position: relative;
+    border: 3px solid var(--accent);
+    border-radius: 50%;
+    width: 190px;
+    height: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center
+}
+
+.watch:before {
+    content: "";
+    position: absolute;
+    top: -19px;
+    width: 34px;
+    height: 12px;
+    border: 3px solid var(--accent);
+    border-radius: 50%
+}
+
+.watch p {
+    margin: 0;
+    font-size: 14px;
+    max-width: 85%;
+    overflow-wrap: anywhere
+}
+
+#countdown {
+    font-size: 43px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums
+}
+
+.controls {
+    display: flex;
+    gap: 8px
+}
+
+.controls button {
+    padding: 5px 9px;
+    font-size: 12px
+}
+
+.controls span {
+    display: block;
+    font-size: 25px;
+    line-height: 1.2
+}
+
+.note {
+    color: var(--muted);
+    font-size: 13px
+}
+
+.history h2 {
+    text-align: center
+}
+
+.secondary {
+    font-size: 14px
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0
+}
+
+li label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 9px;
+    align-items: center;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 14px;
+    overflow-wrap: anywhere
+}
+
+li time {
+    grid-column: 2/-1;
+    font-size: 12px;
+    color: var(--muted)
+}
+
+li:has(input:checked) {
+    background: #285268
+}
+
+input[type=checkbox] {
+    accent-color: var(--accent);
+    width: 18px;
+    height: 18px
+}
+
+.totals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 24px 0;
+    font-size: 14px
+}
+
+.totals strong {
+    display: block;
+    font-size: clamp(22px, 3vw, 30px);
+    color: var(--accent)
+}
+
+.books {
+    display: block;
+    width: 150px;
+    margin: 28px auto 0
+}
+
+.error {
+    color: #ffb8b8
+}
+
+.success {
+    color: var(--accent)
+}
+
+dialog {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    max-width: calc(100% - 32px)
+}
+
+dialog::backdrop {
+    background: #0009
+}
+
+[hidden] {
+    display: none !important
+}
+
+@media(min-width:800px) {
+    .layout {
+        grid-template-columns: 1fr 1fr
+    }
+
+    .panel {
+        padding: 26px
+    }
+
+    li label {
+        grid-template-columns: auto minmax(0, 1fr) auto auto
+    }
+
+    li time {
+        grid-column: auto
+    }
+
+    .timer-area {
+        gap: 16px
+    }
+}
+
+/* Supplied SVG artwork; mask preserves original files and uses the accent colour. */
+.watch {
+    border: 0;
+    border-radius: 0;
+    width: 220px;
+    height: 220px;
+    isolation: isolate;
+    padding-top: 32px;
+}
+
+.watch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: var(--accent);
+    mask: url('assets/Stop-Watch-Stopped.svg') center / contain no-repeat;
+    z-index: -1;
+}
+
+.watch[data-state="running"]::before {
+    mask-image: url('assets/Stop-Watch-Started.svg');
+    mask-size: auto 76%;
+}
+
+.watch p {
+    max-width: 125px;
+}
+
+.books {
+    filter: brightness(0) saturate(100%) invert(85%) sepia(38%) saturate(656%) hue-rotate(111deg) brightness(96%) contrast(89%);
+}
