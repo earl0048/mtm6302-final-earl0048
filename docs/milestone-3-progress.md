@@ -126,23 +126,23 @@ The only implemented JavaScript at this stage prevents the prototype form from s
 
 The following interface tests will be completed before the Milestone 3 submission.
 
-- [ ] Verify the application using Live Server.
-- [ ] Verify the narrow-screen layout at 320 pixels.
-- [ ] Verify the layout at typical mobile screen widths.
-- [ ] Verify the wide-screen layout.
-- [ ] Verify the layout around the 800-pixel breakpoint.
-- [ ] Verify the stopwatch text fits within the illustration.
-- [ ] Preview both stopwatch SVG states.
-- [ ] Verify selected and pressed button styling.
-- [ ] Verify disabled button styling.
-- [ ] Verify keyboard navigation and focus indicators.
-- [ ] Verify the sample history and displayed totals.
-- [ ] Preview validation and empty history states.
-- [ ] Preview the confirmation dialog.
-- [ ] Check the browser console for errors.
-- [ ] Verify all SVG assets load correctly.
-- [ ] Publish the prototype using GitHub Pages.
-- [ ] Verify the published interface and asset paths.
+- 1  [ DONE ] Verify the application using Live Server.
+- 2  [ DONE ] Verify the narrow-screen layout at 320 pixels.
+- 3  [ DONE ] Verify the layout at typical mobile screen widths.
+- 4  [ DONE ] Verify the wide-screen layout.
+- 5  [ DONE ] Verify the layout around the 800-pixel breakpoint.
+- 6  [ DONE ] Verify the stopwatch text fits within the illustration.
+- 7  [ DONE ] Preview both stopwatch SVG states.
+- 8  [ DONE ] Verify selected and pressed button styling.
+- 9  [ DONE ] Verify disabled button styling.
+- 10 [ DONE ] Verify keyboard navigation and focus indicators.
+- 11 [ DONE ] Verify the sample history and displayed totals.
+- 12 [ DONE ] Preview validation and empty history states.
+- 13 [ DONE ] Preview the confirmation dialog.
+- 14 [ DONE ] Check the browser console for errors.
+- 15 [ DONE ] Verify all SVG assets load correctly.
+- 16 [ ] Publish the prototype using GitHub Pages.
+- 17 [ ] Verify the published interface and asset paths.
 
 Full functional testing will be completed during the final milestone after JavaScript has been implemented.
 
