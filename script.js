@@ -185,6 +185,75 @@ function startSession(event) {
   timerMessage.hidden = true;
 
   renderTimer();
+  startInterval();
+}
+
+// Stop the countdown interval
+function stopInterval() {
+  if (intervalId !== null) {
+    clearInterval(intervalId);
+    intervalId = null;
+  }
+}
+
+// Update the remaining study time
+function updateCountdown() {
+  if (status !== "running") {
+    return;
+  }
+
+  remainingMs = Math.max(0, endTime - Date.now());
+
+  if (remainingMs === 0) {
+    completeSession();
+    return;
+  }
+
+  renderTimer();
+}
+
+// Start the countdown interval
+function startInterval() {
+  stopInterval();
+
+  intervalId = setInterval(updateCountdown, 250);
+}
+
+// Complete the current study session
+function completeSession() {
+  if (status !== "running" || remainingMs !== 0) {
+    return;
+  }
+
+  if (activeSessionId === null) {
+    return;
+  }
+
+  // Create a completed session object
+  const completedSession = {
+    id: activeSessionId,
+    subject: subject,
+    durationMinutes: selectedDuration,
+    completedAt: endTime,
+  };
+
+  // Stop the timer and clear active session data
+  stopInterval();
+
+  endTime = null;
+  activeSessionId = null;
+
+  // Add the session to history
+  history.push(completedSession);
+
+  // Return the timer to its ready state
+  status = "ready";
+  subject = "";
+
+  timerMessage.textContent = "Session completed!";
+  timerMessage.hidden = false;
+
+  renderTimer();
 }
 
 /* --------------------------------------------------
@@ -196,11 +265,11 @@ durationInputs.forEach((input) => {
   input.addEventListener("change", changeDuration);
 });
 
-// Display the initial timer value
-renderTimer();
-
 // Listen for session form submission
 sessionForm.addEventListener("submit", startSession);
 
 // Clear validation feedback when the user types
 subjectInput.addEventListener("input", clearSubjectError);
+
+// Display the initial timer value
+renderTimer();
