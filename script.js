@@ -27,6 +27,10 @@ const allowedDurations = [15, 30, 45, 60];
 const HISTORY_KEY = "mtm6302-studytime-history";
 const DURATION_KEY = "mtm6302-studytime-duration";
 
+// Confirmation dialog state
+let pendingAction = null;
+let previousFocus = null;
+
 /* --------------------------------------------------
    2. DOM ELEMENT SELECTION
    -------------------------------------------------- */
@@ -301,7 +305,9 @@ function resetSession() {
 
   remainingMs = selectedDuration * 60 * 1000;
   endTime = null;
-  status = "paused";
+  activeSessionId = null;
+  subject = "";
+  status = "ready";
 
   timerMessage.textContent = "Session reset.";
   timerMessage.hidden = false;
@@ -333,11 +339,97 @@ function stopSession() {
 function handleSessionSubmit(event) {
   event.preventDefault();
 
+  if (confirmation.open) {
+    return;
+  }
+
   if (status === "ready") {
     startSession(event);
   } else {
-    stopSession();
+    requestStop();
   }
+}
+
+// Open a reusable confirmation dialog
+function openConfirmation(title, message, buttonText, action) {
+  if (confirmation.open) {
+    return;
+  }
+
+  pendingAction = action;
+  previousFocus = document.activeElement;
+
+  confirmTitle.textContent = title;
+  confirmMessage.textContent = message;
+  confirmAction.textContent = buttonText;
+
+  confirmation.returnValue = "cancel";
+  confirmation.showModal();
+
+  confirmation.querySelector('[value="cancel"]').focus();
+}
+
+// Handle the confirmation dialog closing
+function handleConfirmationClose() {
+  const action = pendingAction;
+
+  pendingAction = null;
+
+  if (confirmation.returnValue === "confirm" && action !== null) {
+    action();
+  }
+
+  if (previousFocus !== null && !previousFocus.disabled) {
+    previousFocus.focus();
+  } else {
+    startStopButton.focus();
+  }
+
+  previousFocus = null;
+}
+
+// Request confirmation before resetting
+function requestReset() {
+  if (status === "ready") {
+    return;
+  }
+
+  const sessionId = activeSessionId;
+
+  openConfirmation(
+    "Reset this session?",
+    "Your progress will not be saved.",
+    "Reset",
+    () => {
+      updateCountdown();
+
+      if (activeSessionId === sessionId && status !== "ready") {
+        resetSession();
+      }
+    },
+  );
+}
+
+// Request confirmation before stopping
+function requestStop() {
+  if (status === "ready") {
+    return;
+  }
+
+  const sessionId = activeSessionId;
+
+  openConfirmation(
+    "Stop this session?",
+    "Your progress will not be saved.",
+    "Stop",
+    () => {
+      updateCountdown();
+
+      if (activeSessionId === sessionId && status !== "ready") {
+        stopSession();
+      }
+    },
+  );
 }
 
 /* --------------------------------------------------
@@ -358,7 +450,13 @@ subjectInput.addEventListener("input", clearSubjectError);
 // Listen for timer control actions
 pauseButton.addEventListener("click", pauseSession);
 resumeButton.addEventListener("click", resumeSession);
-resetButton.addEventListener("click", resetSession);
+resetButton.addEventListener("click", requestReset);
+
+// Listen for confirmation dialog closing
+confirmation.addEventListener("close", handleConfirmationClose);
+
+// Update the countdown when returning to the browser tab
+document.addEventListener("visibilitychange", updateCountdown);
 
 // Display the initial timer value
 renderTimer();
