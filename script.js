@@ -71,3 +71,47 @@ const demoNote = document.querySelector("#demo-note");
 sessionForm.addEventListener("submit", (event) => {
   event.preventDefault();
 });
+
+/* --------------------------------------------------
+   3. TIMER FUNCTIONS
+   -------------------------------------------------- */
+
+// Convert milliseconds into minutes and seconds
+function formatTime(milliseconds) {
+  const totalSeconds = Math.ceil(milliseconds / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  return (
+    String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0")
+  );
+}
+
+// Update the countdown display
+function renderTimer() {
+  countdown.textContent = formatTime(remainingMs);
+}
+
+// Update the selected study duration
+function changeDuration(event) {
+  const duration = Number(event.target.value);
+
+  if (status === "ready" && allowedDurations.includes(duration)) {
+    selectedDuration = duration;
+    remainingMs = selectedDuration * 60 * 1000;
+
+    renderTimer();
+  }
+}
+
+/* --------------------------------------------------
+   4. DOM EVENT LISTENERS
+   -------------------------------------------------- */
+
+// Listen for changes to the duration radio buttons
+durationInputs.forEach((input) => {
+  input.addEventListener("change", changeDuration);
+});
+
+// Display the initial timer value
+renderTimer();
