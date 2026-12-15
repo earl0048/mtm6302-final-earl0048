@@ -256,6 +256,90 @@ function completeSession() {
   renderTimer();
 }
 
+// Pause the current study session
+function pauseSession() {
+  if (status !== "running") {
+    return;
+  }
+
+  // Calculate the exact remaining time
+  remainingMs = Math.max(0, endTime - Date.now());
+
+  if (remainingMs === 0) {
+    completeSession();
+    return;
+  }
+
+  stopInterval();
+
+  endTime = null;
+  status = "paused";
+
+  renderTimer();
+}
+
+// Resume a paused study session
+function resumeSession() {
+  if (status !== "paused") {
+    return;
+  }
+
+  endTime = Date.now() + remainingMs;
+  status = "running";
+
+  renderTimer();
+  startInterval();
+}
+
+// Reset the current study session
+function resetSession() {
+  if (status === "ready") {
+    return;
+  }
+
+  stopInterval();
+
+  remainingMs = selectedDuration * 60 * 1000;
+  endTime = null;
+  status = "paused";
+
+  timerMessage.textContent = "Session reset.";
+  timerMessage.hidden = false;
+
+  renderTimer();
+}
+
+// Stop the current study session
+function stopSession() {
+  if (status === "ready") {
+    return;
+  }
+
+  stopInterval();
+
+  subject = "";
+  activeSessionId = null;
+  endTime = null;
+  remainingMs = selectedDuration * 60 * 1000;
+  status = "ready";
+
+  timerMessage.textContent = "Session stopped.";
+  timerMessage.hidden = false;
+
+  renderTimer();
+}
+
+// Handle the Start and Stop Study Session button
+function handleSessionSubmit(event) {
+  event.preventDefault();
+
+  if (status === "ready") {
+    startSession(event);
+  } else {
+    stopSession();
+  }
+}
+
 /* --------------------------------------------------
    4. DOM EVENT LISTENERS
    -------------------------------------------------- */
@@ -266,10 +350,15 @@ durationInputs.forEach((input) => {
 });
 
 // Listen for session form submission
-sessionForm.addEventListener("submit", startSession);
+sessionForm.addEventListener("submit", handleSessionSubmit);
 
 // Clear validation feedback when the user types
 subjectInput.addEventListener("input", clearSubjectError);
+
+// Listen for timer control actions
+pauseButton.addEventListener("click", pauseSession);
+resumeButton.addEventListener("click", resumeSession);
+resetButton.addEventListener("click", resetSession);
 
 // Display the initial timer value
 renderTimer();
