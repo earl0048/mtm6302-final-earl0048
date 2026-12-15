@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>StudyTime</title>
+    <title>Study Time</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <header>
-      <div class="brand"><img src="assets/book.svg" alt="" /> StudyTime</div>
+      <div class="brand"><img src="assets/book.svg" alt="" /> Study Time</div>
     </header>
     <main>
       <section class="intro">
@@ -86,50 +86,17 @@
         </section>
         <section class="panel history" aria-labelledby="history-title">
           <h2 id="history-title">◷ Study History</h2>
-          <p class="note" id="demo-note">
-            Sample history for the interface prototype.
-          </p>
           <button id="clear-selection" type="button" class="secondary">
             Clear Selection
           </button>
-          <ul id="history-list">
-            <li>
-              <label
-                ><input type="checkbox" data-id="english" /><span>English</span
-                ><span>45 mins</span
-                ><time datetime="2026-01-04T14:00:00"
-                  >Jan 04, 2:00 PM</time
-                ></label
-              >
-            </li>
-            <li>
-              <label
-                ><input type="checkbox" data-id="science" checked /><span
-                  >Science</span
-                ><span>30 mins</span
-                ><time datetime="2026-01-03T14:00:00"
-                  >Jan 03, 2:00 PM</time
-                ></label
-              >
-            </li>
-            <li>
-              <label
-                ><input type="checkbox" data-id="math" checked /><span
-                  >Math</span
-                ><span>15 mins</span
-                ><time datetime="2026-01-01T14:00:00"
-                  >Jan 01, 2:00 PM</time
-                ></label
-              >
-            </li>
-          </ul>
-          <p id="empty-history" hidden>
-            No completed sessions yet. Finish a session to see it here.
+          <ul id="history-list"></ul>
+          <p id="empty-history">
+            No study sessions yet. Finish or stop a session to see it here.
           </p>
           <div class="totals">
-            <div>Total Study Time:<strong id="total">90 mins</strong></div>
+            <div>Total Study Time:<strong id="total">0 mins</strong></div>
             <div>
-              Selected Study Time:<strong id="selected-total">45 mins</strong>
+              Selected Study Time:<strong id="selected-total">0 mins</strong>
             </div>
           </div>
           <button id="clear-history" type="button" class="secondary">
@@ -146,7 +113,7 @@
       </div>
     </main>
     <dialog id="confirmation" aria-labelledby="confirm-title">
-      <h2 id="confirm-title">Delete all completed sessions?</h2>
+      <h2 id="confirm-title">Delete all study sessions?</h2>
       <p id="confirm-message">This cannot be undone.</p>
       <form method="dialog">
         <button value="cancel">Cancel</button

@@ -17,13 +17,13 @@ let intervalId = null;
 let activeSessionId = null;
 
 // Study history
-let history = [];
+let studyHistory = [];
 let selectedHistoryIds = [];
 
 // Available study durations
 const allowedDurations = [15, 30, 45, 60];
 
-// Local Storage keys
+// Local Storage keys (used in Step 8)
 const HISTORY_KEY = "mtm6302-studytime-history";
 const DURATION_KEY = "mtm6302-studytime-duration";
 
@@ -67,9 +67,6 @@ const confirmation = document.querySelector("#confirmation");
 const confirmTitle = document.querySelector("#confirm-title");
 const confirmMessage = document.querySelector("#confirm-message");
 const confirmAction = document.querySelector("#confirm-action");
-
-// Prototype content
-const demoNote = document.querySelector("#demo-note");
 
 /* --------------------------------------------------
    3. TIMER FUNCTIONS
@@ -115,7 +112,7 @@ function renderTimer() {
   if (status === "ready") {
     startStopButton.textContent = "Start Study Session";
   } else {
-    startStopButton.textContent = "Stop Study Session";
+    startStopButton.textContent = "Stop Timer";
   }
 
   // Update timer controls
@@ -131,6 +128,7 @@ function changeDuration(event) {
   if (status === "ready" && allowedDurations.includes(duration)) {
     selectedDuration = duration;
     remainingMs = selectedDuration * 60 * 1000;
+    timerMessage.hidden = true;
 
     renderTimer();
   }
@@ -154,7 +152,6 @@ function showSubjectError(message) {
 function startSession(event) {
   event.preventDefault();
 
-  // Prevent starting another active session
   if (status !== "ready" || intervalId !== null) {
     return;
   }
@@ -213,42 +210,29 @@ function updateCountdown() {
     return;
   }
 
-  renderTimer();
+  // Only update the countdown while the timer is running
+  countdown.textContent = formatTime(remainingMs);
 }
 
 // Start the countdown interval
 function startInterval() {
   stopInterval();
-
   intervalId = setInterval(updateCountdown, 250);
 }
 
 // Complete the current study session
 function completeSession() {
-  if (status !== "running" || remainingMs !== 0) {
+  if (status !== "running" || remainingMs !== 0 || activeSessionId === null) {
     return;
   }
 
-  if (activeSessionId === null) {
-    return;
-  }
-
-  // Create a completed session object
-  const completedSession = {
-    id: activeSessionId,
-    subject: subject,
-    durationMinutes: selectedDuration,
-    completedAt: endTime,
-  };
+  // Record the full study duration
+  recordSession(selectedDuration * 60, "completed", endTime);
 
   // Stop the timer and clear active session data
   stopInterval();
-
   endTime = null;
   activeSessionId = null;
-
-  // Add the session to history
-  history.push(completedSession);
 
   // Return the timer to its ready state
   status = "ready";
@@ -258,6 +242,7 @@ function completeSession() {
   timerMessage.hidden = false;
 
   renderTimer();
+  renderHistory();
 }
 
 // Pause the current study session
@@ -266,16 +251,13 @@ function pauseSession() {
     return;
   }
 
-  // Calculate the exact remaining time
-  remainingMs = Math.max(0, endTime - Date.now());
+  updateCountdown();
 
-  if (remainingMs === 0) {
-    completeSession();
+  if (status !== "running") {
     return;
   }
 
   stopInterval();
-
   endTime = null;
   status = "paused";
 
@@ -295,7 +277,7 @@ function resumeSession() {
   startInterval();
 }
 
-// Reset the current study session
+// Reset the timer while retaining the subject in the input field
 function resetSession() {
   if (status === "ready") {
     return;
@@ -315,27 +297,43 @@ function resetSession() {
   renderTimer();
 }
 
-// Stop the current study session
+// Stop the current study session and record the time studied
 function stopSession() {
+  // Reconcile the countdown before saving an early stop
+  updateCountdown();
+
   if (status === "ready") {
     return;
   }
 
+  // Paused time is excluded because remainingMs is frozen while paused
+  const elapsedMs = Math.max(0, selectedDuration * 60 * 1000 - remainingMs);
+  const elapsedSeconds = Math.floor(elapsedMs / 1000);
+
+  const recorded = recordSession(elapsedSeconds, "stopped", Date.now());
+
   stopInterval();
 
   subject = "";
+  subjectInput.value = "";
   activeSessionId = null;
   endTime = null;
   remainingMs = selectedDuration * 60 * 1000;
   status = "ready";
 
-  timerMessage.textContent = "Session stopped.";
+  if (recorded) {
+    timerMessage.textContent =
+      "Session stopped. " + formatStudyDuration(elapsedSeconds) + " recorded.";
+  } else {
+    timerMessage.textContent = "Session stopped. No study time recorded.";
+  }
   timerMessage.hidden = false;
 
   renderTimer();
+  renderHistory();
 }
 
-// Handle the Start and Stop Study Session button
+// Handle the Start and Stop button
 function handleSessionSubmit(event) {
   event.preventDefault();
 
@@ -349,6 +347,10 @@ function handleSessionSubmit(event) {
     requestStop();
   }
 }
+
+/* --------------------------------------------------
+   4. CONFIRMATION DIALOG FUNCTIONS
+   -------------------------------------------------- */
 
 // Open a reusable confirmation dialog
 function openConfirmation(title, message, buttonText, action) {
@@ -372,7 +374,6 @@ function openConfirmation(title, message, buttonText, action) {
 // Handle the confirmation dialog closing
 function handleConfirmationClose() {
   const action = pendingAction;
-
   pendingAction = null;
 
   if (confirmation.returnValue === "confirm" && action !== null) {
@@ -420,7 +421,7 @@ function requestStop() {
 
   openConfirmation(
     "Stop this session?",
-    "Your progress will not be saved.",
+    "The time you have already studied will be recorded.",
     "Stop",
     () => {
       updateCountdown();
@@ -433,7 +434,198 @@ function requestStop() {
 }
 
 /* --------------------------------------------------
-   4. DOM EVENT LISTENERS
+   5. STUDY HISTORY FUNCTIONS
+   -------------------------------------------------- */
+
+// Record a completed or early-stopped study session
+function recordSession(durationSeconds, result, completedAt) {
+  // Ignore sessions shorter than one second and prevent duplicate records
+  if (activeSessionId === null || durationSeconds < 1) {
+    return false;
+  }
+
+  const alreadySaved = studyHistory.some((session) => {
+    return session.id === activeSessionId;
+  });
+
+  if (alreadySaved) {
+    return false;
+  }
+
+  const session = {
+    id: activeSessionId,
+    subject: subject,
+    durationSeconds: durationSeconds,
+    result: result,
+    completedAt: new Date(completedAt).toISOString(),
+  };
+
+  studyHistory.push(session);
+  historyMessage.hidden = true;
+
+  return true;
+}
+
+// Format actual study time in minutes and seconds
+function formatStudyDuration(durationSeconds) {
+  const minutes = Math.floor(durationSeconds / 60);
+  const seconds = durationSeconds % 60;
+
+  if (minutes === 0 && seconds > 0) {
+    return seconds + (seconds === 1 ? " sec" : " secs");
+  }
+
+  if (seconds === 0) {
+    return minutes + (minutes === 1 ? " min" : " mins");
+  }
+
+  return (
+    minutes +
+    (minutes === 1 ? " min " : " mins ") +
+    seconds +
+    (seconds === 1 ? " sec" : " secs")
+  );
+}
+
+// Display completed and early-stopped study sessions
+function renderHistory() {
+  // Display the newest sessions first
+  studyHistory.sort((a, b) => {
+    return new Date(b.completedAt) - new Date(a.completedAt);
+  });
+
+  // Clear existing rows to prevent duplicates
+  historyList.replaceChildren();
+
+  studyHistory.forEach((session) => {
+    const item = document.createElement("li");
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    const subjectName = document.createElement("span");
+    const duration = document.createElement("span");
+    const date = document.createElement("time");
+
+    // Set up the selection checkbox
+    checkbox.type = "checkbox";
+    checkbox.dataset.id = session.id;
+    checkbox.checked = selectedHistoryIds.includes(session.id);
+
+    // Display session information
+    subjectName.textContent = session.subject;
+
+    if (session.result === "stopped") {
+      subjectName.textContent += " (stopped early)";
+    }
+
+    duration.textContent = formatStudyDuration(session.durationSeconds);
+
+    const completedDate = new Date(session.completedAt);
+    date.dateTime = completedDate.toISOString();
+
+    date.textContent = new Intl.DateTimeFormat("en-CA", {
+      month: "short",
+      day: "2-digit",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(completedDate);
+
+    // Assemble the history row
+    label.append(checkbox, subjectName, duration, date);
+    item.append(label);
+    historyList.append(item);
+  });
+
+  // Calculate total study time
+  const totalSeconds = studyHistory.reduce((sum, session) => {
+    return sum + session.durationSeconds;
+  }, 0);
+
+  total.textContent = formatStudyDuration(totalSeconds);
+
+  calculateSelectedTotal();
+
+  // Update the empty state and controls
+  emptyHistory.hidden = studyHistory.length !== 0;
+  clearHistoryButton.disabled = studyHistory.length === 0;
+}
+
+// Calculate the total duration of selected sessions
+function calculateSelectedTotal() {
+  const selectedSeconds = studyHistory
+    .filter((session) => selectedHistoryIds.includes(session.id))
+    .reduce((sum, session) => sum + session.durationSeconds, 0);
+
+  selectedTotal.textContent = formatStudyDuration(selectedSeconds);
+  clearSelectionButton.disabled = selectedHistoryIds.length === 0;
+}
+
+// Update the selected history sessions
+function updateHistorySelection(id, checked) {
+  const sessionExists = studyHistory.some((session) => {
+    return session.id === id;
+  });
+
+  if (!sessionExists) {
+    return;
+  }
+
+  if (checked) {
+    if (!selectedHistoryIds.includes(id)) {
+      selectedHistoryIds.push(id);
+    }
+  } else {
+    selectedHistoryIds = selectedHistoryIds.filter((selectedId) => {
+      return selectedId !== id;
+    });
+  }
+
+  calculateSelectedTotal();
+}
+
+// Handle changes to history checkboxes
+function handleHistoryChange(event) {
+  if (event.target.matches('input[type="checkbox"]')) {
+    updateHistorySelection(event.target.dataset.id, event.target.checked);
+  }
+}
+
+// Clear all selected history sessions
+function clearSelection() {
+  selectedHistoryIds = [];
+
+  const checkboxes = historyList.querySelectorAll('input[type="checkbox"]');
+
+  checkboxes.forEach((checkbox) => {
+    checkbox.checked = false;
+  });
+
+  calculateSelectedTotal();
+}
+
+// Request confirmation before clearing study history
+function clearHistory() {
+  if (studyHistory.length === 0) {
+    return;
+  }
+
+  openConfirmation(
+    "Delete all study sessions?",
+    "This cannot be undone.",
+    "Delete All",
+    () => {
+      studyHistory = [];
+      selectedHistoryIds = [];
+
+      renderHistory();
+
+      historyMessage.textContent = "Study history cleared.";
+      historyMessage.hidden = false;
+    },
+  );
+}
+
+/* --------------------------------------------------
+   6. DOM EVENT LISTENERS
    -------------------------------------------------- */
 
 // Listen for changes to the duration radio buttons
@@ -458,5 +650,13 @@ confirmation.addEventListener("close", handleConfirmationClose);
 // Update the countdown when returning to the browser tab
 document.addEventListener("visibilitychange", updateCountdown);
 
-// Display the initial timer value
+// Listen for history selection changes
+historyList.addEventListener("change", handleHistoryChange);
+
+// Listen for history control actions
+clearSelectionButton.addEventListener("click", clearSelection);
+clearHistoryButton.addEventListener("click", clearHistory);
+
+// Display the initial application state
 renderTimer();
+renderHistory();
