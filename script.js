@@ -67,11 +67,6 @@ const confirmAction = document.querySelector("#confirm-action");
 // Prototype content
 const demoNote = document.querySelector("#demo-note");
 
-// Temporarily prevent form submission
-sessionForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-});
-
 /* --------------------------------------------------
    3. TIMER FUNCTIONS
    -------------------------------------------------- */
@@ -87,9 +82,42 @@ function formatTime(milliseconds) {
   );
 }
 
-// Update the countdown display
+// Update the timer interface based on its current state
 function renderTimer() {
   countdown.textContent = formatTime(remainingMs);
+  watch.dataset.state = status;
+
+  // Update the timer status
+  if (status === "ready") {
+    statusText.textContent = "Ready to Study";
+  } else if (status === "running") {
+    statusText.textContent = "Studying";
+  } else if (status === "paused") {
+    statusText.textContent = "Paused";
+  }
+
+  // Display the active subject
+  activeSubject.textContent = subject;
+  activeSubject.hidden = status === "ready";
+
+  // Enable or disable session setup
+  subjectInput.disabled = status !== "ready";
+
+  durationInputs.forEach((input) => {
+    input.disabled = status !== "ready";
+  });
+
+  // Update the main button
+  if (status === "ready") {
+    startStopButton.textContent = "Start Study Session";
+  } else {
+    startStopButton.textContent = "Stop Study Session";
+  }
+
+  // Update timer controls
+  pauseButton.disabled = status !== "running";
+  resumeButton.disabled = status !== "paused";
+  resetButton.disabled = status === "ready";
 }
 
 // Update the selected study duration
@@ -104,6 +132,61 @@ function changeDuration(event) {
   }
 }
 
+// Clear subject validation feedback
+function clearSubjectError() {
+  subjectError.hidden = true;
+  subjectInput.removeAttribute("aria-invalid");
+}
+
+// Display subject validation feedback
+function showSubjectError(message) {
+  subjectError.textContent = message;
+  subjectError.hidden = false;
+  subjectInput.setAttribute("aria-invalid", "true");
+  subjectInput.focus();
+}
+
+// Start a new study session
+function startSession(event) {
+  event.preventDefault();
+
+  // Prevent starting another active session
+  if (status !== "ready" || intervalId !== null) {
+    return;
+  }
+
+  const enteredSubject = subjectInput.value.trim();
+
+  // Validate the subject
+  if (enteredSubject === "") {
+    showSubjectError("Please enter a study subject.");
+    return;
+  }
+
+  if (enteredSubject.length > 60) {
+    showSubjectError("Please enter 60 characters or fewer.");
+    return;
+  }
+
+  // Validate the duration
+  if (!allowedDurations.includes(selectedDuration)) {
+    return;
+  }
+
+  clearSubjectError();
+
+  // Set up the new session
+  subject = enteredSubject;
+  activeSessionId = Date.now().toString();
+  remainingMs = selectedDuration * 60 * 1000;
+  endTime = Date.now() + remainingMs;
+  status = "running";
+
+  timerMessage.hidden = true;
+
+  renderTimer();
+}
+
 /* --------------------------------------------------
    4. DOM EVENT LISTENERS
    -------------------------------------------------- */
@@ -115,3 +198,9 @@ durationInputs.forEach((input) => {
 
 // Display the initial timer value
 renderTimer();
+
+// Listen for session form submission
+sessionForm.addEventListener("submit", startSession);
+
+// Clear validation feedback when the user types
+subjectInput.addEventListener("input", clearSubjectError);
