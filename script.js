@@ -23,9 +23,17 @@ let selectedHistoryIds = [];
 // Available study durations
 const allowedDurations = [15, 30, 45, 60];
 
-// Local Storage keys (used in Step 8)
+// Local Storage keys
 const HISTORY_KEY = "mtm6302-studytime-history";
 const DURATION_KEY = "mtm6302-studytime-duration";
+
+// Keep history and duration storage feedback independent
+const storageWarnings = {
+  history: "",
+  duration: "",
+};
+
+let hasSavedHistory = false;
 
 // Confirmation dialog state
 let pendingAction = null;
@@ -131,6 +139,7 @@ function changeDuration(event) {
     timerMessage.hidden = true;
 
     renderTimer();
+    savePreferences();
   }
 }
 
@@ -463,6 +472,8 @@ function recordSession(durationSeconds, result, completedAt) {
   studyHistory.push(session);
   historyMessage.hidden = true;
 
+  saveHistory();
+
   return true;
 }
 
@@ -546,7 +557,7 @@ function renderHistory() {
 
   // Update the empty state and controls
   emptyHistory.hidden = studyHistory.length !== 0;
-  clearHistoryButton.disabled = studyHistory.length === 0;
+  clearHistoryButton.disabled = studyHistory.length === 0 && !hasSavedHistory;
 }
 
 // Calculate the total duration of selected sessions
@@ -604,7 +615,7 @@ function clearSelection() {
 
 // Request confirmation before clearing study history
 function clearHistory() {
-  if (studyHistory.length === 0) {
+  if (studyHistory.length === 0 && !hasSavedHistory) {
     return;
   }
 
@@ -613,6 +624,11 @@ function clearHistory() {
     "This cannot be undone.",
     "Delete All",
     () => {
+      // Remove only the history key. Keep the duration preference.
+      if (!removeSavedHistory()) {
+        return;
+      }
+
       studyHistory = [];
       selectedHistoryIds = [];
 
@@ -625,7 +641,175 @@ function clearHistory() {
 }
 
 /* --------------------------------------------------
-   6. DOM EVENT LISTENERS
+   6. LOCAL STORAGE FUNCTIONS
+   -------------------------------------------------- */
+
+// Display storage feedback without hiding warnings for the other key
+function showStorageWarning(type, message) {
+  storageWarnings[type] = message;
+
+  const messages = Object.values(storageWarnings).filter((warning) => {
+    return warning !== "";
+  });
+
+  storageError.textContent = messages.join(" ");
+  storageError.hidden = messages.length === 0;
+}
+
+// Check that a restored history record contains valid application data
+function isValidSession(session) {
+  if (session === null || typeof session !== "object") {
+    return false;
+  }
+
+  const validDuration =
+    Number.isInteger(session.durationSeconds) &&
+    session.durationSeconds > 0 &&
+    session.durationSeconds <= 60 * 60;
+
+  const validResult =
+    (session.result === "completed" &&
+      allowedDurations.includes(session.durationSeconds / 60)) ||
+    session.result === "stopped";
+
+  return (
+    typeof session.id === "string" &&
+    session.id.trim() !== "" &&
+    typeof session.subject === "string" &&
+    session.subject.trim() !== "" &&
+    session.subject.length <= 60 &&
+    validDuration &&
+    validResult &&
+    typeof session.completedAt === "string" &&
+    Number.isFinite(Date.parse(session.completedAt))
+  );
+}
+
+// Restore saved preferences and study history independently
+function loadSavedData() {
+  // Load the preferred duration
+  try {
+    const savedDuration = localStorage.getItem(DURATION_KEY);
+
+    if (savedDuration !== null) {
+      const duration = Number(savedDuration);
+
+      if (allowedDurations.includes(duration)) {
+        selectedDuration = duration;
+      } else {
+        showStorageWarning(
+          "duration",
+          "Your saved duration was invalid. Using 30 minutes instead.",
+        );
+      }
+    }
+  } catch (error) {
+    showStorageWarning(
+      "duration",
+      "Your preferred duration could not be loaded. Using 30 minutes instead.",
+    );
+  }
+
+  // Load completed and early-stopped study sessions
+  try {
+    const savedHistory = localStorage.getItem(HISTORY_KEY);
+
+    if (savedHistory !== null) {
+      hasSavedHistory = true;
+      const parsedHistory = JSON.parse(savedHistory);
+
+      if (!Array.isArray(parsedHistory)) {
+        throw new Error("Invalid study history");
+      }
+
+      // Restore valid records and ignore invalid or duplicate entries
+      parsedHistory.forEach((session) => {
+        if (isValidSession(session)) {
+          const duplicate = studyHistory.some((savedSession) => {
+            return savedSession.id === session.id;
+          });
+
+          if (!duplicate) {
+            studyHistory.push(session);
+          }
+        }
+      });
+
+      if (studyHistory.length !== parsedHistory.length) {
+        showStorageWarning(
+          "history",
+          "Some saved study records were invalid or duplicated and could not be restored.",
+        );
+      }
+    }
+  } catch (error) {
+    studyHistory = [];
+
+    showStorageWarning(
+      "history",
+      "Study history could not be loaded. You can still use the timer.",
+    );
+  }
+
+  // Restore the chosen duration in both the data and the interface
+  remainingMs = selectedDuration * 60 * 1000;
+
+  durationInputs.forEach((input) => {
+    input.checked = Number(input.value) === selectedDuration;
+  });
+
+  // Do not restore unfinished sessions or history selections
+  subjectInput.value = "";
+  selectedHistoryIds = [];
+}
+
+// Store the user's preferred study duration
+function savePreferences() {
+  try {
+    localStorage.setItem(DURATION_KEY, String(selectedDuration));
+    showStorageWarning("duration", "");
+  } catch (error) {
+    showStorageWarning(
+      "duration",
+      "Your preferred duration could not be saved. It may reset after refreshing.",
+    );
+  }
+}
+
+// Store the history array as a JSON string
+function saveHistory() {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(studyHistory));
+    hasSavedHistory = true;
+    showStorageWarning("history", "");
+  } catch (error) {
+    // Keep the session visible even if saving fails
+    showStorageWarning(
+      "history",
+      "Your study history could not be saved. Recent sessions may be lost after refreshing.",
+    );
+  }
+}
+
+// Remove only this application's saved history
+function removeSavedHistory() {
+  try {
+    localStorage.removeItem(HISTORY_KEY);
+    hasSavedHistory = false;
+    showStorageWarning("history", "");
+    return true;
+  } catch (error) {
+    // Do not remove the visible records if the saved data could not be cleared
+    showStorageWarning(
+      "history",
+      "Study history could not be cleared. Please try again.",
+    );
+    return false;
+  }
+}
+
+/* --------------------------------------------------
+   7. DOM EVENT LISTENERS
    -------------------------------------------------- */
 
 // Listen for changes to the duration radio buttons
@@ -657,6 +841,7 @@ historyList.addEventListener("change", handleHistoryChange);
 clearSelectionButton.addEventListener("click", clearSelection);
 clearHistoryButton.addEventListener("click", clearHistory);
 
-// Display the initial application state
+// Restore saved data before displaying the initial application state
+loadSavedData();
 renderTimer();
 renderHistory();
