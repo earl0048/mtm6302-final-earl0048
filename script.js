@@ -39,11 +39,13 @@ let hasSavedHistory = false;
 const clickSound = new Audio("assets/click.mp3");
 const stopClickSound = new Audio("assets/click.mp3");
 const dingSound = new Audio("assets/ding.mp3");
+const clearSound = new Audio("assets/clear.mp3");
 
 // Keep the sound effects at a comfortable volume
 clickSound.volume = 0.5;
 stopClickSound.volume = 0.5;
 dingSound.volume = 0.65;
+clearSound.volume = 0.5;
 
 // Confirmation dialog state
 let pendingAction = null;
@@ -649,6 +651,7 @@ function clearSelection() {
   });
 
   calculateSelectedTotal();
+  playSound(clearSound);
 }
 
 // Request confirmation before clearing study history
@@ -674,6 +677,7 @@ function clearHistory() {
 
       historyMessage.textContent = "Study history cleared.";
       historyMessage.hidden = false;
+      playSound(clearSound);
     },
   );
 }
