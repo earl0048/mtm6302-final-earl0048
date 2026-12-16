@@ -640,18 +640,50 @@ function handleHistoryChange(event) {
   }
 }
 
-// Clear all selected history sessions
+// Delete only the selected study sessions
 function clearSelection() {
-  selectedHistoryIds = [];
+  if (selectedHistoryIds.length === 0) {
+    return;
+  }
 
-  const checkboxes = historyList.querySelectorAll('input[type="checkbox"]');
+  // Keep the selected IDs unchanged while the dialog is open
+  const idsToDelete = [...selectedHistoryIds];
 
-  checkboxes.forEach((checkbox) => {
-    checkbox.checked = false;
-  });
+  openConfirmation(
+    "Delete selected study sessions?",
+    "Only the selected sessions will be removed. This cannot be undone.",
+    "Delete Selected",
+    () => {
+      const remainingHistory = studyHistory.filter((session) => {
+        return !idsToDelete.includes(session.id);
+      });
 
-  calculateSelectedTotal();
-  playSound(clearSound);
+      // Update saved history before removing visible records
+      let deleted;
+
+      if (remainingHistory.length === 0) {
+        deleted = removeSavedHistory();
+      } else {
+        deleted = saveHistory(
+          remainingHistory,
+          "Selected study sessions could not be deleted. Please try again.",
+        );
+      }
+
+      if (!deleted) {
+        return;
+      }
+
+      studyHistory = remainingHistory;
+      selectedHistoryIds = [];
+
+      renderHistory();
+
+      historyMessage.textContent = "Selected study sessions deleted.";
+      historyMessage.hidden = false;
+      playSound(clearSound);
+    },
+  );
 }
 
 // Request confirmation before clearing study history
@@ -819,17 +851,19 @@ function savePreferences() {
 }
 
 // Store the history array as a JSON string
-function saveHistory() {
+function saveHistory(
+  records = studyHistory,
+  failureMessage = "Your study history could not be saved. Recent sessions may be lost after refreshing.",
+) {
   try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(studyHistory));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(records));
     hasSavedHistory = true;
     showStorageWarning("history", "");
+    return true;
   } catch (error) {
-    // Keep the session visible even if saving fails
-    showStorageWarning(
-      "history",
-      "Your study history could not be saved. Recent sessions may be lost after refreshing.",
-    );
+    // Keep the visible sessions if the storage operation fails
+    showStorageWarning("history", failureMessage);
+    return false;
   }
 }
 
