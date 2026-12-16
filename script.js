@@ -35,6 +35,16 @@ const storageWarnings = {
 
 let hasSavedHistory = false;
 
+// Sound effects
+const clickSound = new Audio("assets/click.mp3");
+const stopClickSound = new Audio("assets/click.mp3");
+const dingSound = new Audio("assets/ding.mp3");
+
+// Keep the sound effects at a comfortable volume
+clickSound.volume = 0.5;
+stopClickSound.volume = 0.5;
+dingSound.volume = 0.65;
+
 // Confirmation dialog state
 let pendingAction = null;
 let previousFocus = null;
@@ -79,6 +89,28 @@ const confirmAction = document.querySelector("#confirm-action");
 /* --------------------------------------------------
    3. TIMER FUNCTIONS
    -------------------------------------------------- */
+
+// Replay a sound without interrupting the application if playback fails
+async function playSound(sound) {
+  try {
+    sound.currentTime = 0;
+    await sound.play();
+    return true;
+  } catch (error) {
+    // The browser may block audio playback
+    return false;
+  }
+}
+
+// Play a click followed by the completion ding when stopping
+function playStopSounds() {
+  // The separate stop click lets the sounds finish in sequence
+  playSound(stopClickSound).then((played) => {
+    if (!played) {
+      playSound(dingSound);
+    }
+  });
+}
 
 // Convert milliseconds into minutes and seconds
 function formatTime(milliseconds) {
@@ -196,6 +228,7 @@ function startSession(event) {
 
   renderTimer();
   startInterval();
+  playSound(clickSound);
 }
 
 // Stop the countdown interval
@@ -252,6 +285,7 @@ function completeSession() {
 
   renderTimer();
   renderHistory();
+  playSound(dingSound);
 }
 
 // Pause the current study session
@@ -271,6 +305,7 @@ function pauseSession() {
   status = "paused";
 
   renderTimer();
+  playSound(clickSound);
 }
 
 // Resume a paused study session
@@ -284,6 +319,7 @@ function resumeSession() {
 
   renderTimer();
   startInterval();
+  playSound(clickSound);
 }
 
 // Reset the timer while retaining the subject in the input field
@@ -304,6 +340,7 @@ function resetSession() {
   timerMessage.hidden = false;
 
   renderTimer();
+  playSound(clickSound);
 }
 
 // Stop the current study session and record the time studied
@@ -340,6 +377,7 @@ function stopSession() {
 
   renderTimer();
   renderHistory();
+  playStopSounds();
 }
 
 // Handle the Start and Stop button
@@ -840,6 +878,11 @@ historyList.addEventListener("change", handleHistoryChange);
 // Listen for history control actions
 clearSelectionButton.addEventListener("click", clearSelection);
 clearHistoryButton.addEventListener("click", clearHistory);
+
+// Play the ding after the Stop click has finished
+stopClickSound.addEventListener("ended", () => {
+  playSound(dingSound);
+});
 
 // Restore saved data before displaying the initial application state
 loadSavedData();
