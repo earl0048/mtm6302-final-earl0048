@@ -199,3 +199,6 @@ I also decided to implement the optional sound effects using audio files sourced
 If there is one thing I would have done differently, it would have been to give myself more time to complete the JavaScript functionality, conduct testing and communicate with my client. Reaching out earlier would have provided more time to receive feedback and make any necessary adjustments before the deadline.
 
 Overall, I am happy with how StudyTime turned out. This project helped me better understand how HTML, CSS and JavaScript work together, as well as the importance of planning, troubleshooting, testing and committing changes regularly throughout the development process.
+
+## Project Doumentation
+[Technical Summary](docs/technical-summary.md)
