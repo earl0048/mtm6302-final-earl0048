@@ -67,8 +67,8 @@ I reached out to my client by email to share the completed StudyTime application
 
 As the application was completed close to the submission deadline, I understood that there might not be enough time for my client to review the application and provide feedback before submission. At the time of submission, no feedback had been received.
 
-    From: earl0048@algonquinlive.com
-    To:"keho0041@algonquinlive.com" <keho0041@algonquinlive.com>
+    From: (My School Email) (Hidden for privacy)
+    To: (Kouseila's School Email) (Hidden for privacy)
 
     Subject: StudyTime Final Project - Feedback Request
 
@@ -85,7 +85,6 @@ As the application was completed close to the submission deadline, I understood 
         Ashlee Earle
 
         Algonquin College - Ottawa Campus
-        Email:
-        earl0048@algonquinlive.com
+        Email:(My School Email) (Hidden for privacy)
         Program: Interactive Media Design - Level 3
-        Student ID: 040-826-284
+        Student ID: xxx-xxx-xxx  (Hidden for privacy)
