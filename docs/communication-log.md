@@ -62,29 +62,23 @@ Client feedback and any requested revisions will be documented here following co
 
 Any communication, project updates or requests for feedback received in my role as a client during Milestone 3 will be documented here.
 
-### Final Client Reach out.
-I reached out to my client by email to share the completed StudyTime application and request feedback on its functionality and overall design. I also communicated the additional features and changes I made throughout development.
+## Final Milestone – December 15, 2026
 
-As the application was completed close to the submission deadline, I understood that there might not be enough time for my client to review the application and provide feedback before submission. At the time of submission, no feedback had been received.
+### Development Decisions
 
-    From: (My School Email) (Hidden for privacy)
-    To: (Kouseila's School Email) (Hidden for privacy)
+| Decision | Original plan | Final implementation and reason |
+| --- | --- | --- |
+| Stop Timer | Discard unfinished study sessions. | Record the actual elapsed study time when Stop is confirmed, excluding paused time. This supports users who finish studying before the selected duration ends. |
+| History duration | Record completed durations in minutes. | Store actual duration in whole seconds to accurately show short and partial study sessions. |
+| Clear Selection | Uncheck selected sessions without deleting records. | Delete only the checked sessions after confirmation. Clear Study History still deletes every session regardless of selection. Users can manually uncheck a session without deleting it. |
+| Sound effects | Optional completion sound. | Add Pixabay click, ding and newspaper sounds for timer controls, completion and successful history deletion. Sounds supplement, rather than replace, visible interface feedback. |
 
-    Subject: StudyTime Final Project - Feedback Request
+The Stop Timer and Clear Selection changes alter documented requirements. No client or instructor approval of these final changes has been documented.
 
-        Hi Kouseila,
-        I wanted to reach out and share the completed version of StudyTime for our final project.
-        https://earl0048.github.io/mtm6302-final-earl0048/
-        Throughout development, I made a few changes that I felt would improve the application's functionality, including recording partially completed study sessions, deleting selected history entries and adding sound effects.
-        If you have a chance to try the application, I would appreciate any feedback you may have. I understand that this is very close to the submission deadline, so there may not be enough time for you to respond beforehand.
-        
-        Thank you!
+### Final Client Testing and Feedback – December 15, 2026
 
-        Regards,
+I reached out to my client by email to share the completed StudyTime application and request feedback on its functionality and overall design. I also communicated the additional features and changes I made throughout development, including early-stop study tracking, selected history deletion and optional sounds.
 
-        Ashlee Earle
+I understood that there might not be enough time for my client to review the application and provide feedback before submission because the invitation was close to the deadline. At the time of submission, no feedback had been received. No client approval is claimed.
 
-        Algonquin College - Ottawa Campus
-        Email:(My School Email) (Hidden for privacy)
-        Program: Interactive Media Design - Level 3
-        Student ID: xxx-xxx-xxx  (Hidden for privacy)
+I completed acceptance testing of the application with support from simulated logic tests. The testing record identifies the completed checks and any browser or published-site checks still pending.
