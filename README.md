@@ -186,3 +186,16 @@ ChatGPT was used as a development support tool for interface prototyping, HTML a
 - Implement Local Storage and error handling.
 - Complete functional, responsive and accessibility testing.
 - Publish and verify the completed application.
+
+## Final Project Reflection
+Throughout this project, I had the opportunity to experience both the client and developer side of web development. As a client, I learned the importance of communicating an idea clearly and providing enough information for someone else to develop the application. I did not receive any questions or requests for clarification from my assigned developer during the planning stages, so my involvement was primarily focused on creating the original project brief.
+
+As a developer, I really enjoyed working on StudyTime, especially developing the visual identity, customizing the stopwatch illustrations in Adobe Illustrator and creating a responsive layout.
+
+JavaScript was definitely the more challenging part of this project. Breaking the development process into smaller steps helped me better understand how everything worked together. As I was testing the application, I identified a few changes that I felt would improve its functionality, such as allowing users to stop a study session early while still recording the time they had already studied.
+
+I also decided to implement the optional sound effects using audio files sourced from Pixabay. I felt that the additional audio feedback made the application more interactive and improved the overall user experience.
+
+If there is one thing I would have done differently, it would have been to give myself more time to complete the JavaScript functionality, conduct testing and communicate with my client. Reaching out earlier would have provided more time to receive feedback and make any necessary adjustments before the deadline.
+
+Overall, I am happy with how StudyTime turned out. This project helped me better understand how HTML, CSS and JavaScript work together, as well as the importance of planning, troubleshooting, testing and committing changes regularly throughout the development process.

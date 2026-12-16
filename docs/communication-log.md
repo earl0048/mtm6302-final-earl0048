@@ -61,3 +61,31 @@ Client feedback and any requested revisions will be documented here following co
 ### Participation as a Client
 
 Any communication, project updates or requests for feedback received in my role as a client during Milestone 3 will be documented here.
+
+### Final Client Reach out.
+I reached out to my client by email to share the completed StudyTime application and request feedback on its functionality and overall design. I also communicated the additional features and changes I made throughout development.
+
+As the application was completed close to the submission deadline, I understood that there might not be enough time for my client to review the application and provide feedback before submission. At the time of submission, no feedback had been received.
+
+    From: earl0048@algonquinlive.com
+    To:"keho0041@algonquinlive.com" <keho0041@algonquinlive.com>
+
+    Subject: StudyTime Final Project - Feedback Request
+
+        Hi Kouseila,
+        I wanted to reach out and share the completed version of StudyTime for our final project.
+        https://earl0048.github.io/mtm6302-final-earl0048/
+        Throughout development, I made a few changes that I felt would improve the application's functionality, including recording partially completed study sessions, deleting selected history entries and adding sound effects.
+        If you have a chance to try the application, I would appreciate any feedback you may have. I understand that this is very close to the submission deadline, so there may not be enough time for you to respond beforehand.
+        
+        Thank you!
+
+        Regards,
+
+        Ashlee Earle
+
+        Algonquin College - Ottawa Campus
+        Email:
+        earl0048@algonquinlive.com
+        Program: Interactive Media Design - Level 3
+        Student ID: 040-826-284
